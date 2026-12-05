@@ -1,0 +1,16 @@
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          f=$(ls index.html 2>/dev/null || ls *.html | head -n 1)
+          echo "Using: $f"
+          cp "$f" www/index.html
+
+      - name: Create Android project
+        run: |
+          npm init -y
+          npm i @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Mybook" com.horseblack.mybook --web-dir=www
+          npx cap add android
+          rm -rf android/app/src/main/res/drawable*/splash*
+          sed -i 's/<item>@drawable\/splash<\/item>//' android/app/src/main/res/values/styles.xml || true
+          npx cap sync android
